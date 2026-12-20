@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Days &amp; Months Party – Week Days and Month Names Game for Kids</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overflow:hidden}
+body{background:linear-gradient(160deg,#d6f5ff,#e9dcff 55%,#ffe3ef);display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 2px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(19px,5vw,30px);color:#5b3fd0}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.bar button{font-size:14px;font-weight:700;padding:9px 13px;border:0;border-radius:99px;background:#5b3fd0;color:#fff;box-shadow:0 3px 0 #3b25a0}
+.bar button:disabled{opacity:.4;cursor:default}
+.bar button.tab{background:#fff;color:#5b3fd0;box-shadow:0 3px 0 #c9bdf5}
+.bar button.tab.on{background:#ff7a59;color:#fff;box-shadow:0 3px 0 #c4472a}
+.bar button.act{background:#22b573;box-shadow:0 3px 0 #13804f}
+.bar button.act.on{background:#e5484d;box-shadow:0 3px 0 #a52a2e}
+#ctl{padding:6px 12px}
+#wrap{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:4px 12px 12px}
+#grid{flex:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;width:100%;max-width:1000px}
+.c{position:relative;border:0;border-radius:18px;color:#fff;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:0 5px 0 rgba(0,0,0,.22);transition:transform .1s}
+.c:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.c .e{font-size:clamp(30px,8vw,46px);line-height:1.1}
+.c .n{font-size:clamp(13px,3.6vw,19px);font-weight:900}
+.c .t{position:absolute;top:-7px;right:-4px;background:#ffd23f;color:#5a3d00;font-size:11px;font-weight:900;padding:2px 7px;border-radius:99px;text-shadow:none;box-shadow:0 2px 0 #c99a00}
+.c.glow{animation:gl .6s;outline:5px solid #fff}
+.c.shake{animation:sh .4s}
+@keyframes gl{40%{transform:scale(1.15) rotate(-4deg)}}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#pop{flex:1 0 170px;container-type:size;width:100%;max-width:1000px;margin-top:12px;background:#fff;border-radius:24px;box-shadow:0 6px 18px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:6px 14px;text-align:center}
+#hint{font-size:min(4.5vh,6vw);font-weight:800;color:#8a7ac0;line-height:1.3}
+#pe{font-size:min(14vh,20vw);line-height:1}
+#pn{font-size:min(7vh,10vw);font-weight:900}
+#ps{font-size:min(3.5vh,5vw);font-weight:700;color:#555}
+@container (min-width:1px){#hint{font-size:min(11cqh,6.5cqw)}#pe{font-size:min(42cqh,32cqw)}#pn{font-size:min(18cqh,12cqw)}#ps{font-size:min(8cqh,5cqw)}}
+#pop.show>*{animation:pp .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pp{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+</style>
+</head>
+<body>
+<header>
+  <h1>📅 Days &amp; Months Party</h1>
+  <div class="bar">
+    <button id="fs">⛶ Fullscreen</button>
+    <button id="sm" disabled>⤡ Smaller</button>
+  </div>
+</header>
+<div id="ctl" class="bar">
+  <button class="tab on" id="tD">📅 Week Days</button>
+  <button class="tab" id="tM">🗓️ Months</button>
+  <button class="act" id="bS">🎵 Sing along</button>
+  <button class="act" id="bQ">🎯 Quiz</button>
+</div>
+<div id="wrap">
+  <div id="grid"></div>
+  <div id="pop"><div id="hint"></div><div id="pe" hidden></div><div id="pn" hidden></div><div id="ps" hidden></div></div>
+</div>
+<canvas id="c"></canvas>
+<script>
+const DAYS=[['Sunday','☀️','Sunny Sunday, a fun day!'],['Monday','🎒','Monday, back to school!'],['Tuesday','🎨','Tuesday, time to paint!'],['Wednesday','🐫','Wednesday, the middle of the week!'],['Thursday','🎵','Thursday, sing a song!'],['Friday','🍕','Friday, pizza time!'],['Saturday','🎈','Saturday, party day!']].map((d,i)=>({n:d[0],e:d[1],line:d[2],sub:'Day '+(i+1)+' of 7',say:d[2]}));
+const M=[['January','⛄',31,'A new year begins!'],['February','💝',0,'Hearts and love!'],['March','🌷',31,'Flowers bloom!'],['April','🌧️',30,'Rainy days!'],['May','🌸',31,'Pretty blossoms!'],['June','☀️',30,'Sunny and warm!'],['July','🍉',31,'Yummy watermelon!'],['August','🌈',31,'Look for a rainbow!'],['September','🍎',30,'Time for apples!'],['October','🎃',31,'Spooky pumpkins!'],['November','🍁',30,'Falling leaves!'],['December','🎄',31,'Merry Christmas!']];
+const MONTHS=M.map((m,i)=>({n:m[0],e:m[1],line:m[3],sub:'Month '+(i+1)+' of 12 · '+(m[2]||'28 or 29')+' days',say:m[0]+'. '+m[3]}));
+const SETS={D:DAYS,M:MONTHS};
+const now=new Date(),TODAY={D:now.getDay(),M:now.getMonth()};
+const $=id=>document.getElementById(id);
+const grid=$('grid'),pop=$('pop'),cv=$('c'),cx=cv.getContext('2d');
+let set='D',mode='learn',token=0,hideT=null,score=0,target=-1,parts=[],ac=null,CW,CH;
+function rs(){CW=cv.width=innerWidth;CH=cv.height=innerHeight}rs();addEventListener('resize',rs);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function tone(i){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const sc=[0,2,4,7,9],t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+    o.type='triangle';o.frequency.value=262*Math.pow(2,(sc[i%5]+(i%10<5?0:12))/12);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.55);
+  }catch(e){}
+}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.85;u.pitch=1.3;speechSynthesis.speak(u)}catch(e){}}
+function confetti(x,y,e){
+  for(let k=0;k<40;k++){const a=Math.random()*6.28,s=3+Math.random()*9;
+    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,l:1,e:k%4===0?e:null,c:`hsl(${Math.random()*360},90%,60%)`,s:18+Math.random()*22});}
+}
+function idle(){
+  ['pe','pn','ps'].forEach(id=>$(id).hidden=true);$('hint').hidden=false;pop.classList.remove('show');
+  const nm=set==='D'?DAYS[TODAY.D].n:MONTHS[TODAY.M].n;
+  if(mode==='quiz')$('hint').innerHTML='🎯 Tap <b>'+SETS[set][target].n+'</b>!<br>⭐ '+score;
+  else if(mode==='sing')$('hint').textContent='🎵 La la la... sing along!';
+  else $('hint').innerHTML='👆 Tap any card!<br>'+(set==='D'?'Today is ':'This month is ')+'<b>'+nm+'</b> '+SETS[set][set==='D'?TODAY.D:TODAY.M].e;
+}
+function showItem(it,color){
+  $('hint').hidden=true;['pe','pn','ps'].forEach(id=>$(id).hidden=false);
+  $('pe').textContent=it.e;$('pn').textContent=it.n;$('pn').style.color=color;$('ps').textContent=it.line+' · '+it.sub;
+  pop.classList.remove('show');void pop.offsetWidth;pop.classList.add('show');
+  try{pop.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
+}
+function build(){
+  grid.innerHTML='';
+  SETS[set].forEach((it,i)=>{
+    const b=document.createElement('button');b.className='c';
+    b.style.background=`hsl(${i*360/SETS[set].length},72%,52%)`;
+    b.innerHTML='<span class="e">'+it.e+'</span><span class="n">'+it.n+'</span>'+(i===TODAY[set]?'<span class="t">Today</span>':'');
+    b.addEventListener('click',ev=>pick(i,b,ev.clientX,ev.clientY));
+    grid.appendChild(b);
+  });
+}
+function nextTarget(){let t;do{t=Math.floor(Math.random()*SETS[set].length)}while(t===target&&SETS[set].length>1);target=t;idle();say('Tap '+SETS[set][t].n)}
+function pick(i,b,x,y){
+  if(mode==='sing')return;
+  const it=SETS[set][i],col=b.style.background;
+  if(mode==='quiz'){
+    if(i!==target){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');say('Try again');return}
+    score++;showItem(it,col);tone(i);confetti(x,y,it.e);say('Yes! '+it.n+'!');
+    const my=++token;setTimeout(()=>{if(mode==='quiz'&&my===token)nextTarget()},1800);return;
+  }
+  showItem(it,col);tone(i);say(it.say);confetti(x,y,it.e);
+  b.classList.remove('glow');void b.offsetWidth;b.classList.add('glow');
+  clearTimeout(hideT);hideT=setTimeout(idle,2500);
+}
+function stopAll(){mode='learn';token++;clearTimeout(hideT);try{speechSynthesis.cancel()}catch(e){}
+  $('bS').textContent='🎵 Sing along';$('bQ').textContent='🎯 Quiz';$('bS').classList.remove('on');$('bQ').classList.remove('on');
+  [...grid.children].forEach(c=>c.classList.remove('glow'));idle()}
+function switchSet(s){stopAll();set=s;$('tD').classList.toggle('on',s==='D');$('tM').classList.toggle('on',s==='M');build();idle()}
+$('tD').onclick=()=>switchSet('D');$('tM').onclick=()=>switchSet('M');
+$('bS').onclick=async()=>{
+  if(mode==='sing'){stopAll();return}
+  stopAll();mode='sing';$('bS').textContent='⏹ Stop';$('bS').classList.add('on');idle();
+  const my=++token,list=SETS[set];
+  for(let i=0;i<list.length;i++){
+    if(token!==my)return;
+    const c=grid.children[i],r=c.getBoundingClientRect();
+    c.classList.remove('glow');void c.offsetWidth;c.classList.add('glow');
+    c.scrollIntoView({block:'nearest',behavior:'smooth'});
+    showItem(list[i],c.style.background);tone(i);confetti(r.left+r.width/2,r.top+r.height/2,list[i].e);say(list[i].n);
+    await sleep(1500);
+  }
+  if(token===my){stopAll();say('Great singing!');confetti(CW/2,CH/2,'🎉')}
+};
+$('bQ').onclick=()=>{
+  if(mode==='quiz'){stopAll();return}
+  stopAll();mode='quiz';score=0;target=-1;$('bQ').textContent='⏹ Stop';$('bQ').classList.add('on');nextTarget();
+};
+(function loop(){
+  cx.clearRect(0,0,CW,CH);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.l-=.015;cx.globalAlpha=Math.max(p.l,0);
+    if(p.e){cx.font=p.s+'px serif';cx.fillText(p.e,p.x,p.y)}else{cx.fillStyle=p.c;cx.fillRect(p.x,p.y,10,6)}}
+  cx.globalAlpha=1;parts=parts.filter(p=>p.l>0);requestAnimationFrame(loop);
+})();
+build();idle();
+const de=document.documentElement;
+const canFS=!!(de.requestFullscreen||de.webkitRequestFullscreen);
+if(!canFS){$('fs').style.display='none';$('sm').style.display='none'}
+function inFS(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function sync(){$('fs').disabled=inFS();$('sm').disabled=!inFS()}
+$('fs').addEventListener('click',()=>{try{(de.requestFullscreen||de.webkitRequestFullscreen).call(de)}catch(e){}});
+$('sm').addEventListener('click',()=>{try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}});
+document.addEventListener('fullscreenchange',sync);
+document.addEventListener('webkitfullscreenchange',sync);
+</script>
+</body>
+</html>
